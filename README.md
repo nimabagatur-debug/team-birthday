@@ -12,6 +12,7 @@ and can't be edited afterwards.
 | `app.js` | How the page works |
 | `config.js` | Your Supabase address and key (you fill this in) |
 | `setup.sql` | Creates the database, the 28 colleagues, the rules and photo storage (for a new project) |
+| `upgrade-holidays.sql` | Adds the weekend and public holiday rule to an existing database |
 | `upgrade-fun.sql` | Adds stickers, reactions and thank-you notes to an existing database |
 | `images/` | The 8 birthday card pictures used on the boards (`card1.jpg` … `card8.jpg`) |
 
@@ -72,3 +73,7 @@ Replace any `images/cardN.jpg` with your own picture (same name, JPG, under 500 
 - **Stickers**: pick one of 8 stickers when posting a greeting.
 - **Thank-you note**: the birthday person can post one note at the top of their board, from the birthday until 7 days after.
 - **Year in review and team awards** appear on the All boards page from 1 December. Press Play for a slideshow you can show at the year-end party.
+
+## Weekends and public holidays
+If a birthday falls on a Saturday, Sunday or public holiday, greetings open on the last working day before it and stay open until the first working day after it. Example: a Sunday birthday is open Friday to Monday.
+The public holidays are in Supabase **Table Editor → holidays**. Check the Tsagaan Sar and Chinggis Khaan dates when the government confirms them, and add the next year's holidays before starting a new album.

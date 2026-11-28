@@ -80,7 +80,11 @@ const ubToday = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Ulaanbaat
 const ubTime = iso => { try { return new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Ulaanbaatar', hour:'2-digit', minute:'2-digit'}).format(new Date(iso)); } catch (e) { return ''; } };
 const dayNum = s => Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)) / 864e5;
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-const label = {done:'Complete', today:'Today', soon:'Coming soon'};
+const label = {done:'Complete', today:'Open now', soon:'Coming soon'};
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const addDays = (s, n) => new Date(Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)) + n * 864e5).toISOString().slice(0, 10);
+const wdOf = s => WD[new Date(s + 'T00:00:00Z').getUTCDay()];
+const shortDate = s => `${wdOf(s)} ${+s.slice(8,10)} ${MONTHS[+s.slice(5,7)-1].slice(0,3)}`;
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Preview another day (view only): add ?preview=2027-01-09 to the address
@@ -89,14 +93,19 @@ let realToday = ubToday();
 let preview = /^\d{4}-\d{2}-\d{2}$/.test(qp || '');
 let today = preview ? qp : realToday;
 
-let people = [], greetings = [], reactions = [], thanks = [], sb = null, state = 'loading', errMsg = '';
+let holidays = new Set(), people = [], greetings = [], reactions = [], thanks = [], sb = null, state = 'loading', errMsg = '';
 let photoFile = null, photoUrl = null, sticker = null, board = null, fromAlbum = false, newId = null, sending = false, lastBalloons = null;
 let me = null; try { me = localStorage.getItem('ba_me'); } catch (e) {}
 
 const byName = n => people.find(p => p.name === n);
 const byId = id => people.find(p => p.id === id);
 const dateTxt = p => `${p.d} ${MONTHS[p.m-1]} ${ALBUM}`;
-const status = p => p.date < today ? 'done' : p.date === today ? 'today' : 'soon';
+// Greetings open on the birthday. If it falls on a weekend or public holiday, they open on the
+// last working day before it and stay open until the first working day after it.
+const isWork = s => { const d = new Date(s + 'T00:00:00Z').getUTCDay(); return d !== 0 && d !== 6 && !holidays.has(s); };
+function setWindows() { for (const p of people) { let o = p.date, c = p.date, i = 0; while (!isWork(o) && i++ < 20) o = addDays(o, -1); i = 0; while (!isWork(c) && i++ < 20) c = addDays(c, 1); p.open = o; p.close = c; } }
+const inWindow = (p, d) => d >= p.open && d <= p.close;
+const status = p => today < p.open ? 'soon' : today > p.close ? 'done' : 'today';
 const byPerson = id => greetings.filter(g => g.to === id).sort((a, b) => a.at < b.at ? -1 : 1);
 const todays = () => people.filter(p => status(p) === 'today');
 const av = p => `<span class="av" style="background:${p.c}">${esc(p.name[0])}</span>`;
@@ -111,6 +120,7 @@ function setPeople(rows) {
     .map(p => ({...p, date: `${ALBUM}-${pad(p.m)}-${pad(p.d)}`}))
     .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name));
   people.forEach((p, i) => { p.t = CARDS[i % CARDS.length]; p.c = AVC[i % AVC.length]; });
+  setWindows();
   if (me && !byId(me)) me = null;
 }
 function setGreetings(rows) {
@@ -186,7 +196,7 @@ function renderBoard() {
   const ts = todays();
   $('backBtn').hidden = !fromAlbum;
   $('chips').innerHTML = !fromAlbum && ts.length > 1 ? ts.map(p => `<button class="chip" data-id="${esc(p.id)}" aria-pressed="${p.id === board}">${esc(p.name)}</button>`).join('') : '';
-  $('boardNote').textContent = people.length ? `Album ${ALBUM}: ${plural(people.length, 'colleague')}. Greetings open only on each birthday (Ulaanbaatar time).` : '';
+  $('boardNote').textContent = people.length ? `Album ${ALBUM}: ${plural(people.length, 'colleague')}. Greetings open on each birthday (Ulaanbaatar time), or from the working day before if it falls on a weekend or holiday.` : '';
   renderUpcoming();
   if (state === 'loading') { setTheme(null); $('ribbon').textContent = ''; $('bTitle').textContent = 'Loading…'; $('bSub').textContent = ''; $('zodiac').hidden = true; $('actions').innerHTML = ''; $('wallBox').innerHTML = ''; renderThanks(null); return; }
   if (!board) {
@@ -197,7 +207,7 @@ function renderBoard() {
     $('zodiac').hidden = true;
     $('ribbon').textContent = `Today is ${+t[2]} ${MONTHS[+t[1]-1]}`;
     $('bTitle').textContent = next ? `Next up: ${next.name}` : people.length ? 'Every birthday celebrated' : 'Birthday Album';
-    $('bSub').textContent = next ? `${next.name}'s board opens on ${next.d} ${MONTHS[next.m-1]}, in ${plural(dayNum(next.date) - dayNum(today), 'day')}.` : people.length ? `All boards in the ${ALBUM} album are complete.` : '';
+    $('bSub').textContent = next ? `${next.name}'s birthday is on ${shortDate(next.date)}. Greetings open ${next.open === next.date ? 'that day' : 'on ' + shortDate(next.open)}, in ${plural(dayNum(next.open) - dayNum(today), 'day')}.` : people.length ? `All boards in the ${ALBUM} album are complete.` : '';
     $('actions').innerHTML = (last ? `<button class="add" data-open="${esc(last.id)}">See ${esc(last.name)}'s board</button>` : '') + `<a class="sec2" href="#album">All boards</a>`;
     $('wallBox').innerHTML = '';
     renderThanks(null);
@@ -205,16 +215,18 @@ function renderBoard() {
   }
   const p = byId(board), s = status(p), list = byPerson(p.id), z = zodiacOf(p);
   setTheme(p);
-  $('ribbon').textContent = s === 'today' ? `Today, ${p.d} ${MONTHS[p.m-1]}` : dateTxt(p);
+  const wide = p.open !== p.close;
+  $('ribbon').textContent = s === 'today' && p.date === today ? `Today, ${p.d} ${MONTHS[p.m-1]}` : s === 'today' ? `Birthday on ${shortDate(p.date)}` : dateTxt(p);
   $('bTitle').textContent = p.name;
   $('zodiac').hidden = false;
   $('zodiac').innerHTML = `<b aria-hidden="true">${z[2]}</b> ${z[3]}: ${z[4]}`;
-  $('bSub').textContent = s === 'today' ? `${plural(list.length, 'greeting')} so far. Add yours before midnight.` : s === 'done' ? `${plural(list.length, 'greeting')} from the team. This board is complete.` : 'This board opens on the birthday.';
+  const why = wide ? (isWork(p.date) ? '' : holidays.has(p.date) ? ' (the birthday is a public holiday)' : ' (the birthday is on a weekend)') : '';
+  $('bSub').textContent = s === 'today' ? `${plural(list.length, 'greeting')} so far. ` + (p.close === today ? 'Add yours before midnight.' : `Greetings are open until ${shortDate(p.close)}${why}.`) : s === 'done' ? `${plural(list.length, 'greeting')} from the team. This board is complete.` : wide ? `Greetings open ${shortDate(p.open)} to ${shortDate(p.close)}${why}.` : 'This board opens on the birthday.';
   let a = '';
   if (s === 'today' && !preview && state === 'ok') a += `<button class="add" id="addBtn">${plusIcon}Add a greeting</button>`;
   if (me === p.id && thanksOpen(p) && state === 'ok' && !thanks.some(x => x.p === p.id)) a += `<button class="add" id="thxBtn">💌 Say thank you</button>`;
   if (s !== 'soon' && list.length) a += `<button class="sec2" id="sumBtn">Make summary</button>`;
-  if (s === 'soon') a += `<span class="state">Greetings open on ${esc(p.d + ' ' + MONTHS[p.m-1])}</span>`;
+  if (s === 'soon') a += `<span class="state">Greetings open on ${esc(shortDate(p.open))}</span>`;
   $('actions').innerHTML = a;
   renderThanks(p);
   $('wallBox').innerHTML = s === 'soon' ? '' : list.length ? `<div class="wall">${list.map(post).join('')}</div>` : `<div class="emptyWall">No greetings yet.${s === 'today' && !preview ? ' Be the first to add one!' : ''}</div>`;
@@ -424,7 +436,7 @@ $('form').addEventListener('submit', async e => {
   if (!from) { $('err').textContent = 'Choose your name first.'; return; }
   if (!text && !photoFile && !sticker) { $('err').textContent = 'Write a message, add a photo, or pick a sticker.'; return; }
   realToday = ubToday();
-  if (preview || p.date !== realToday) { $('err').textContent = "Greetings for this board are closed. They're open only on the birthday."; return; }
+  if (preview || !inWindow(p, realToday)) { $('err').textContent = "Greetings for this board are closed right now."; return; }
   const fromP = byName(from);
   if (greetings.some(g => g.to === p.id && g.from === from)) { $('err').textContent = `${from} has already posted a greeting for ${p.name}.`; return; }
   const btn = $('form').querySelector('.go'); sending = true; btn.disabled = true; btn.textContent = 'Posting…'; $('err').textContent = '';
@@ -439,7 +451,7 @@ $('form').addEventListener('submit', async e => {
     const ins = await sb.from('greetings').insert({album: ALBUM, to_id: p.id, from_id: fromP.id, message: text || null, photo_path, sticker}).select().single();
     if (ins.error) {
       if (ins.error.code === '23505') throw {msg: `${from} has already posted a greeting for ${p.name}.`};
-      if (ins.error.code === '42501') throw {msg: "Greetings for this board are closed. They're open only on the birthday."};
+      if (ins.error.code === '42501') throw {msg: 'Greetings for this board are closed right now.'};
       throw {msg: 'Your greeting was not posted. Check your connection and try again.'};
     }
     newId = String(ins.data.id);
@@ -493,8 +505,9 @@ route();
   if (!CFG.supabaseUrl || !CFG.supabaseAnonKey || /YOUR-/.test(CFG.supabaseUrl + CFG.supabaseAnonKey) || !window.supabase) { state = 'setup'; route(); return; }
   try {
     sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
-    const pr = await sb.from('people').select('id,name,month,day');
+    const [pr, hr] = await Promise.all([sb.from('people').select('id,name,month,day'), sb.from('holidays').select('day')]);
     if (pr.error) throw pr.error;
+    holidays = new Set(hr.error ? [] : (hr.data || []).map(h => String(h.day).slice(0, 10)));
     setPeople(pr.data || []);
     await loadAll();
     state = 'ok'; route();
