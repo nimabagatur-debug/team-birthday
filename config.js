@@ -5,5 +5,5 @@
 window.ALBUM_CONFIG = {
   supabaseUrl: 'https://pboycnyzezuyeyfcnmap.supabase.co',
   supabaseAnonKey: 'sb_publishable_gPITDUKW--U0JSIff6UlIQ_7m3cUrhc',
-  album: '2026'
+  album: '2027'
 };
