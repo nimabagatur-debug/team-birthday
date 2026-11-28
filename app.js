@@ -30,7 +30,7 @@ let realToday = ubToday();
 let preview = /^\d{4}-\d{2}-\d{2}$/.test(qp || '');
 let today = preview ? qp : realToday;
 
-let people = [], greetings = [], sb = null, state = 'loading';
+let people = [], greetings = [], sb = null, state = 'loading', errMsg = '';
 let photoFile = null, photoUrl = null, board = null, fromAlbum = false, newId = null, sending = false;
 
 const byName = n => people.find(p => p.name === n);
@@ -74,7 +74,7 @@ function post(g) {
 function banner() {
   let t = '';
   if (state === 'setup') t = 'Setup needed: add your Supabase URL and key in config.js.';
-  else if (state === 'error') t = 'Greetings could not be loaded. Check your connection and reload the page.';
+  else if (state === 'error') t = 'Greetings could not be loaded. Check your connection and reload the page.' + (errMsg ? ' (' + errMsg + ')' : '');
   else if (preview) t = `Preview of ${today}. Posting is off in preview.`;
   $('banner').textContent = t; $('banner').hidden = !t;
 }
@@ -253,6 +253,6 @@ route();
       if (!preview && t !== realToday) { realToday = today = t; if (!fromAlbum) board = null; route(); }
       try { await loadGreetings(); rerender(); } catch (e) {}
     }, 60000);
-  } catch (e) { state = 'error'; route(); }
+  } catch (e) { errMsg = String((e && (e.message || e.code)) || e || '').slice(0, 160); console.error('Birthday Album:', e); state = 'error'; route(); }
 })();
 }
