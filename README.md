@@ -11,7 +11,8 @@ and can't be edited afterwards.
 | `index.html` | The page and its design |
 | `app.js` | How the page works |
 | `config.js` | Your Supabase address and key (you fill this in) |
-| `setup.sql` | Creates the database, the 28 colleagues, the rules and photo storage |
+| `setup.sql` | Creates the database, the 28 colleagues, the rules and photo storage (for a new project) |
+| `upgrade-fun.sql` | Adds stickers, reactions and thank-you notes to an existing database |
 | `images/` | The 8 birthday card pictures used on the boards (`card1.jpg` … `card8.jpg`) |
 
 ## Setup (about 15 minutes)
@@ -61,3 +62,13 @@ Anyone with the link can choose any name from the list, so it works on trust wit
 
 ## Changing the card pictures
 Replace any `images/cardN.jpg` with your own picture (same name, JPG, under 500 KB). To change the page colours that go with a card, edit the `CARDS` list at the top of `app.js`.
+
+## Fun features
+- **Balloons** float up when someone opens a board on the birthday.
+- **Coming up**: the next 3 birthdays with a countdown.
+- **Star sign** under each name.
+- **Who are you?** (top right): each person picks their name once on their device. It's used for reactions, thank-you notes and as the default sender name.
+- **Reactions** ❤️ 🎉 😂 👏 on every greeting, any day of the album year. One of each per person; they can't be removed.
+- **Stickers**: pick one of 8 stickers when posting a greeting.
+- **Thank-you note**: the birthday person can post one note at the top of their board, from the birthday until 7 days after.
+- **Year in review and team awards** appear on the All boards page from 1 December. Press Play for a slideshow you can show at the year-end party.

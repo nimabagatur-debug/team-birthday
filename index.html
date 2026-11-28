@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Team Birthday Album</title>
+<title>Birthday Album – Mobicom Transmission Network Team</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -138,14 +138,92 @@ pre.letter{white-space:pre-wrap;font:16px/1.7 Nunito,sans-serif;background:var(-
 .cover .info b{display:block;font-size:18px;font-weight:900}
 .cover.cv-today{outline:4px solid var(--theme)}
 @media(max-width:640px){.heroCard{max-height:none;width:100%;border-radius:12px}}
+
+.monthNav{position:sticky;top:61px;z-index:10;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:0 0 8px;background:var(--bg)}
+.mchip{flex:none;min-height:44px;min-width:58px;border:1px solid var(--line);background:var(--paper);border-radius:12px;font-weight:800;padding:6px 10px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.mchip small{font-size:12px;font-weight:700;color:var(--soft)}
+.mchip.now{border-color:#2f6fe4;box-shadow:0 0 0 2px #2f6fe4 inset}
+.mchip:disabled{opacity:.4;cursor:default}
+.msec{scroll-margin-top:130px;margin-top:26px}
+.msec header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid var(--line);padding-bottom:8px;margin-bottom:16px}
+.msec header h2{font-size:clamp(24px,3vw,30px)}
+.msec header span{color:var(--soft);font-weight:700}
+.msec.now header{border-color:#2f6fe4}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+@media(max-width:640px){.top{position:static}.monthNav{top:0}.msec{scroll-margin-top:70px}.mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cover .info{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px 12px}.cover .info b{font-size:16px}.cover .info span{font-size:14px}}
+.bt{display:flex;flex-direction:column;line-height:1.15}.bt b{font-weight:900;font-size:18px}.bt small{font-weight:700;font-size:13px;color:var(--soft)}
+@media(max-width:640px){.bt{align-items:center;text-align:center}.bt small{font-size:12px}}
+
+/* Fun features */
+.me{min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:800;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.me .av{width:26px;height:26px;font-size:12px}
+.zodiac{display:inline-flex;align-items:center;gap:8px;margin:2px auto 8px;padding:6px 14px;border-radius:999px;background:rgb(127 127 127/.12);font-weight:700;font-size:15px}
+.zodiac b{font-size:18px}
+.upcoming{max-width:900px;margin:34px auto 0}
+.upcoming h2{font-size:20px;text-align:center;margin:0 0 14px;color:var(--pageInk)}
+.upRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.upc{display:flex;align-items:center;gap:12px;background:#fff;color:#1d2233;border:0;border-radius:16px;padding:10px;text-align:start;box-shadow:0 6px 18px rgb(30 20 10/.12)}
+.upc img{width:76px;height:54px;object-fit:cover;border-radius:10px;flex:none}
+.upc b{display:block;font-size:16px}.upc small{color:#646b80;font-size:14px;font-weight:700}
+.upc .days{margin-left:auto;text-align:center;font-weight:900;font-size:22px;line-height:1;color:var(--theme)}
+.upc .days small{display:block;font-size:12px}
+.thanks{max-width:720px;margin:30px auto 0;background:#fff;color:#1d2233;border-radius:18px;padding:20px 24px;box-shadow:0 10px 30px rgb(30 20 10/.15);border-top:6px solid var(--theme);text-align:center}
+.thanks h3{font-size:16px;color:var(--theme);margin-bottom:8px}
+.thanks p{margin:0;font-size:19px;white-space:pre-wrap;overflow-wrap:anywhere}
+.thanks small{display:block;margin-top:10px;color:#7a8094;font-weight:700}
+.stickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stk{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:6px;min-height:60px;display:grid;place-items:center}
+.stk svg{width:44px;height:44px}
+.stk[aria-checked=true]{border-color:var(--theme);background:var(--paper);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme) 25%,transparent)}
+.post .stkBig{display:grid;place-items:center;padding:18px 0 0}.post .stkBig svg{width:96px;height:96px}
+.post .stkBadge{position:absolute;top:10px;left:10px;width:58px;height:58px;background:#fff;border-radius:50%;display:grid;place-items:center;box-shadow:0 4px 12px rgb(0 0 0/.2)}
+.post .stkBadge svg{width:42px;height:42px}
+.reacts{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px}
+.rx{min-height:34px;border:1px solid #e4e7f0;background:#f6f7fb;border-radius:999px;padding:3px 10px;font-size:15px;display:inline-flex;align-items:center;gap:5px;color:#1d2233}
+.rx b{font-size:13px;font-weight:800}
+.rx[aria-pressed=true]{background:#fff3c7;border-color:#f2c94c}
+.yr{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px);margin-bottom:22px}
+.yr .yrHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
+.yr h2{font-size:clamp(22px,3vw,30px)}
+.yr p{margin:4px 0 0;color:var(--soft)}
+.play{min-height:50px;border:0;border-radius:14px;background:#1d2233;color:#fff;font-weight:900;padding:10px 22px;font-size:17px}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.award{background:var(--bg);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.award .ic{font-size:30px;line-height:1}
+.award b{display:block;font-size:13px;color:var(--soft)}
+.award strong{display:block;font-size:17px}
+.award small{color:var(--soft);font-weight:700}
+.review{position:fixed;inset:0;z-index:70;background:#0f1220;color:#fff;display:flex;flex-direction:column}
+.rvStage{flex:1;display:grid;place-items:center;padding:clamp(16px,4vw,48px);overflow:auto}
+.slide{width:min(1100px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:center;animation:slideIn .6s ease-out}
+.slide.center{grid-template-columns:1fr;text-align:center}
+@keyframes slideIn{from{opacity:0;transform:translateY(16px)}}
+.slide img.card{width:100%;max-height:58vh;object-fit:contain;border-radius:16px;box-shadow:0 20px 60px rgb(0 0 0/.5);background:#fff}
+.slide h2{font-size:clamp(34px,6vw,64px);font-weight:900}
+.slide .date{color:#ffcf3f;font-weight:800;font-size:18px;margin-bottom:8px}
+.slide .q{background:rgb(255 255 255/.08);border-radius:14px;padding:12px 16px;margin-top:10px;font-size:16px}
+.slide .q b{display:block;font-size:13px;color:#c9cfe6;margin-top:4px}
+.slide .big{font-size:clamp(40px,8vw,88px);font-weight:900;line-height:1}
+.slide .stats{display:flex;justify-content:center;gap:clamp(18px,5vw,60px);margin-top:28px;flex-wrap:wrap}
+.slide .stats div{font-size:15px;color:#c9cfe6;font-weight:700}.slide .stats strong{display:block;font-size:44px;color:#fff;font-weight:900}
+.slide .awards .award{background:rgb(255 255 255/.08)}.slide .awards b,.slide .awards small{color:#c9cfe6}
+.slide .photos{display:flex;gap:8px;margin-top:12px}.slide .photos img{width:90px;height:90px;object-fit:cover;border-radius:10px}
+.rvBar{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;flex-wrap:wrap}
+.rvBar button{min-height:44px;min-width:44px;border:0;border-radius:12px;background:rgb(255 255 255/.12);color:#fff;font-weight:800;font-size:16px;padding:6px 16px}
+.rvBar span{color:#c9cfe6;font-weight:700;min-width:70px;text-align:center}
+.rvProg{height:4px;background:rgb(255 255 255/.1)}.rvProg i{display:block;height:100%;width:0;background:#ffcf3f}
+.balloons{position:fixed;inset:0;pointer-events:none;z-index:55;overflow:hidden}
+.balloons svg{position:absolute;bottom:-160px;width:70px;height:140px}
+@media(max-width:640px){.rvStage{place-items:start center}.slide{grid-template-columns:1fr}.slide img.card{max-height:26vh}.slide h2{font-size:34px}.me{order:3}}
+@media(prefers-reduced-motion:reduce){.slide{animation:none}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#today"><i><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="8" rx="6" ry="7" fill="#fff"/><path d="M10 15l-1.5 2h3z" fill="#fff"/></svg></i>Birthday Album</a>
+  <a class="brand" href="#today"><i><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="8" rx="6" ry="7" fill="#fff"/><path d="M10 15l-1.5 2h3z" fill="#fff"/></svg></i><span class="bt"><b>Birthday Album</b><small>of Mobicom Transmission Network Team</small></span></a>
   <nav class="tabs" aria-label="Pages"><a href="#today" id="tToday">Today</a><a href="#album" id="tAlbum">All boards</a></nav>
-  
+  <button class="me" id="meBtn" type="button">Who are you?</button>
 </header>
 
 <main id="vBoard" class="boardBg">
@@ -155,11 +233,14 @@ pre.letter{white-space:pre-wrap;font:16px/1.7 Nunito,sans-serif;background:var(-
     <img class="heroCard" id="heroCard" alt="" hidden>
     <span class="ribbon" id="ribbon"></span>
     <h1 id="bTitle"></h1>
+    <p class="zodiac" id="zodiac" hidden></p>
     <p id="bSub"></p>
     <div class="actions" id="actions"></div>
   </div>
+  <div class="thanks" id="thanksBox" hidden></div>
   <div class="banner" id="banner" hidden role="status"></div>
   <div id="wallBox"></div>
+  <section class="upcoming" id="upcoming" hidden></section>
   <p class="note" id="boardNote"></p>
 </main>
 
@@ -169,7 +250,9 @@ pre.letter{white-space:pre-wrap;font:16px/1.7 Nunito,sans-serif;background:var(-
       <div><h1>All birthday boards</h1><p id="albumSub">One board for every colleague. Each fills up on their birthday and stays as a keepsake.</p></div>
       <div class="prog"><span id="progTxt"></span><div class="bar"><i id="progBar"></i></div></div>
     </div>
-    <div class="covers" id="covers"></div>
+    <section class="yr" id="yearBox" hidden></section>
+    <nav class="monthNav" id="monthNav" aria-label="Jump to month"></nav>
+    <div id="covers"></div>
     <p class="note" id="albumNote"></p>
   </div>
 </main>
@@ -179,7 +262,8 @@ pre.letter{white-space:pre-wrap;font:16px/1.7 Nunito,sans-serif;background:var(-
     <header><h2 id="mTitle">Greeting for Saraa</h2><button type="button" class="x" data-close aria-label="Close">×</button></header>
     <div class="mbody">
       <div class="row"><label class="f" for="from">Your name</label><select id="from"></select></div>
-      <div class="row"><label class="f" for="msg">Message</label><textarea id="msg" maxlength="500" placeholder="Write something warm…"></textarea><div class="meta"><span>Text, a photo, or both</span><span><span id="count">0</span> / 500</span></div></div>
+      <div class="row"><label class="f" for="msg">Message</label><textarea id="msg" maxlength="500" placeholder="Write something warm…"></textarea><div class="meta"><span>Text, a photo, a sticker, or all three</span><span><span id="count">0</span> / 500</span></div></div>
+      <div class="row"><span class="f">Sticker (optional)</span><div class="stickers" id="stickerPick" role="radiogroup" aria-label="Sticker"></div></div>
       <div class="row">
         <label class="drop" id="drop" for="photo"><i><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="6" width="22" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="13" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 6l2-3h4l2 3" fill="none" stroke="currentColor" stroke-width="2"/></svg></i><span><b>Add a photo</b>JPG, PNG or WebP, up to 2 MB</span><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
         <div class="preview" id="preview" hidden><img id="pImg" alt="Selected photo"><button type="button" id="pDel">Remove</button></div>
@@ -196,6 +280,41 @@ pre.letter{white-space:pre-wrap;font:16px/1.7 Nunito,sans-serif;background:var(-
     <header><h2 id="sTitle">Summary to send</h2><button type="button" class="x" data-close aria-label="Close">×</button></header>
     <div class="mbody"><pre class="letter" id="letter"></pre><button class="go" id="copyBtn">Copy text</button><p class="fine" id="copied" hidden></p></div>
   </div>
+</div>
+
+<div class="overlay" id="meModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="meTitle">
+    <header><h2 id="meTitle">Who are you?</h2><button type="button" class="x" data-close aria-label="Close">×</button></header>
+    <div class="mbody">
+      <p style="margin:0 0 14px">Pick your name once. It's used for reactions, thank-you notes and as your name on greetings. It's saved on this device only.</p>
+      <div class="row"><label class="f" for="meSel">Your name</label><select id="meSel"></select></div>
+      <button class="go" id="meSave" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="thxModal" hidden>
+  <form class="modal" id="thxForm" novalidate role="dialog" aria-modal="true" aria-labelledby="thxTitle">
+    <header><h2 id="thxTitle">Say thank you</h2><button type="button" class="x" data-close aria-label="Close">×</button></header>
+    <div class="mbody">
+      <div class="row"><label class="f" for="thxMsg">Your thank-you note to the team</label><textarea id="thxMsg" maxlength="500" placeholder="Thank you all for the lovely wishes!"></textarea></div>
+      <p class="err" id="thxErr" role="alert"></p>
+      <button class="go">Post thank-you</button>
+      <p class="fine">One note per birthday. It shows at the top of your board and can't be edited later.</p>
+    </div>
+  </form>
+</div>
+
+<div class="review" id="review" hidden role="dialog" aria-modal="true" aria-label="Year in review">
+  <div class="rvStage" id="rvStage"></div>
+  <div class="rvBar">
+    <button type="button" id="rvPrev" aria-label="Previous">‹</button>
+    <button type="button" id="rvPlay">Pause</button>
+    <button type="button" id="rvNext" aria-label="Next">›</button>
+    <span id="rvCount"></span>
+    <button type="button" id="rvClose">Close</button>
+  </div>
+  <div class="rvProg"><i id="rvProg"></i></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
