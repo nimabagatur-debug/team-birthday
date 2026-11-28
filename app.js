@@ -7,14 +7,34 @@ const MONTHS = ['January','February','March','April','May','June','July','August
 const MAX = 2 * 1024 * 1024;
 // Card pictures (images/card1.jpg ... card8.jpg) and the page colours that go with each
 const CARDS = [
-  {img:'images/card1.jpg', bg:'#faf5ef', accent:'#c98a2b', ink:'#3a3330'},
-  {img:'images/card2.jpg', bg:'#f2faf7', accent:'#4f8a80', ink:'#23423d'},
-  {img:'images/card3.jpg', bg:'#fbf6e8', accent:'#a87412', ink:'#3b2f14'},
-  {img:'images/card4.jpg', bg:'#23275a', accent:'#e0559d', ink:'#ffffff', title:'#ffd2ea'},
-  {img:'images/card5.jpg', bg:'#fdf3ec', accent:'#c0602a', ink:'#4a2a18'},
-  {img:'images/card6.jpg', bg:'#fbf1f4', accent:'#d4618b', ink:'#3f2a31'},
-  {img:'images/card7.jpg', bg:'#fbf8f2', accent:'#a8842a', ink:'#1d1d1d'},
-  {img:'images/card8.jpg', bg:'#1f3a44', accent:'#d9a441', ink:'#ffffff', title:'#f3d28a'}
+  {img:'images/card14.jpg', bg:'#faf5ed', accent:'#966e2c', ink:'#372c1b'},
+  {img:'images/card1.jpg', bg:'#faf2ed', accent:'#c04f0c', ink:'#37251b'},
+  {img:'images/card15.jpg', bg:'#edf7fa', accent:'#007fad', ink:'#1b2f37'},
+  {img:'images/card2.jpg', bg:'#edf8fa', accent:'#1d809b', ink:'#1b3137'},
+  {img:'images/card16.jpg', bg:'#25140e', accent:'#d4410c', ink:'#ffffff', title:'#f9af95'},
+  {img:'images/card3.jpg', bg:'#faf4ed', accent:'#96682c', ink:'#372b1b', pos:'center 35%'},
+  {img:'images/card17.jpg', bg:'#faf6ed', accent:'#966f0d', ink:'#372f1b', pos:'center 30%'},
+  {img:'images/card4.jpg', bg:'#edf7fa', accent:'#2a7d98', ink:'#1b3037'},
+  {img:'images/card18.jpg', bg:'#f2faed', accent:'#457e25', ink:'#25371b'},
+  {img:'images/card5.jpg', bg:'#faf3ed', accent:'#a76125', ink:'#37281b'},
+  {img:'images/card19.jpg', bg:'#faf4ed', accent:'#b45d03', ink:'#37291b'},
+  {img:'images/card6.jpg', bg:'#faedf2', accent:'#c6396c', ink:'#371b25'},
+  {img:'images/card20.jpg', bg:'#faedf0', accent:'#c63957', ink:'#371b21', pos:'center 45%'},
+  {img:'images/card7.jpg', bg:'#faedf3', accent:'#d9267d', ink:'#371b28', pos:'center 80%'},
+  {img:'images/card21.jpg', bg:'#faf6ed', accent:'#946b0f', ink:'#372e1b'},
+  {img:'images/card8.jpg', bg:'#faf2ed', accent:'#a66030', ink:'#37261b', pos:'center 85%'},
+  {img:'images/card22.jpg', bg:'#faf6ed', accent:'#8f6e1f', ink:'#372f1b'},
+  {img:'images/card9.jpg', bg:'#f5edfa', accent:'#922cd3', ink:'#2c1b37'},
+  {img:'images/card23.jpg', bg:'#faeded', accent:'#d7282f', ink:'#371b1c'},
+  {img:'images/card10.jpg', bg:'#25120e', accent:'#de3717', ink:'#ffffff', title:'#f5a899', pos:'center 40%'},
+  {img:'images/card24.jpg', bg:'#faedf2', accent:'#c6396e', ink:'#371b25'},
+  {img:'images/card11.jpg', bg:'#faf6ed', accent:'#9d6b07', ink:'#372e1b'},
+  {img:'images/card25.jpg', bg:'#24222c', accent:'#d9467a', ink:'#ffffff', title:'#ffd36b'},
+  {img:'images/card12.jpg', bg:'#edf3fa', accent:'#2375c7', ink:'#1b2937'},
+  {img:'images/card26.jpg', bg:'#faefed', accent:'#c64e39', ink:'#371f1b'},
+  {img:'images/card13.jpg', bg:'#faf5ed', accent:'#996b1f', ink:'#372c1b'},
+  {img:'images/card27.jpg', bg:'#fbedf3', accent:'#c2337a', ink:'#3a1b2a'},
+  {img:'images/card28.jpg', bg:'#f3ecfb', accent:'#8a3fc4', ink:'#2c1b3a', pos:'left center'}
 ];
 const AVC = ['#ffcf3f','#9cc0ff','#ffb3c1','#8de3b8','#ffd59e','#c6d2ff'];
 const pad = n => String(n).padStart(2, '0');
@@ -132,7 +152,7 @@ function renderAlbum() {
   $('albumNote').textContent = `Album runs from ${START} to ${END}.`;
   $('covers').innerHTML = state === 'loading' ? '<p>Loading…</p>' : people.map(p => {
     const s = status(p), n = byPerson(p.id).length;
-    return `<button class="cover cv-${s}" data-open="${esc(p.id)}" style="--theme:${p.t.accent}"><div class="art" style="--pageBg:${p.t.bg}"><img src="${p.t.img}" alt="" loading="lazy"></div><div class="info"><span><b>${esc(p.name)}</b>${esc(dateTxt(p))}<small>${s === 'soon' ? 'Not open yet' : plural(n, 'greeting')}</small></span><span class="pill ${s}">${label[s]}</span></div></button>`;
+    return `<button class="cover cv-${s}" data-open="${esc(p.id)}" style="--theme:${p.t.accent}"><div class="art" style="--pageBg:${p.t.bg}"><img src="${p.t.img}" alt="" loading="lazy" style="object-position:${p.t.pos || 'center'}"></div><div class="info"><span><b>${esc(p.name)}</b>${esc(dateTxt(p))}<small>${s === 'soon' ? 'Not open yet' : plural(n, 'greeting')}</small></span><span class="pill ${s}">${label[s]}</span></div></button>`;
   }).join('');
 }
 
