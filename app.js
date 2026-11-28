@@ -5,7 +5,17 @@ const ALBUM = String(CFG.album || '2027');
 const START = ALBUM + '-01-01', END = ALBUM + '-12-31';
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MAX = 2 * 1024 * 1024;
-const THEMES = [['#2f6fe4','#1f53b8'],['#ff5a5f','#c93a3f'],['#14a3a3','#0b7676'],['#ff9f1c','#b86a00'],['#2bb673','#17824f'],['#e8457c','#b02a5a']];
+// Card pictures (images/card1.jpg ... card8.jpg) and the page colours that go with each
+const CARDS = [
+  {img:'images/card1.jpg', bg:'#faf5ef', accent:'#c98a2b', ink:'#3a3330'},
+  {img:'images/card2.jpg', bg:'#f2faf7', accent:'#4f8a80', ink:'#23423d'},
+  {img:'images/card3.jpg', bg:'#fbf6e8', accent:'#a87412', ink:'#3b2f14'},
+  {img:'images/card4.jpg', bg:'#23275a', accent:'#e0559d', ink:'#ffffff', title:'#ffd2ea'},
+  {img:'images/card5.jpg', bg:'#fdf3ec', accent:'#c0602a', ink:'#4a2a18'},
+  {img:'images/card6.jpg', bg:'#fbf1f4', accent:'#d4618b', ink:'#3f2a31'},
+  {img:'images/card7.jpg', bg:'#fbf8f2', accent:'#a8842a', ink:'#1d1d1d'},
+  {img:'images/card8.jpg', bg:'#1f3a44', accent:'#d9a441', ink:'#ffffff', title:'#f3d28a'}
+];
 const AVC = ['#ffcf3f','#9cc0ff','#ffb3c1','#8de3b8','#ffd59e','#c6d2ff'];
 const pad = n => String(n).padStart(2, '0');
 
@@ -47,7 +57,7 @@ function setPeople(rows) {
     .filter(p => p.m >= 1 && p.m <= 12 && p.d >= 1 && p.d <= 31)
     .map(p => ({...p, date: `${ALBUM}-${pad(p.m)}-${pad(p.d)}`}))
     .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name));
-  people.forEach((p, i) => { p.t = THEMES[i % THEMES.length]; p.c = AVC[i % AVC.length]; });
+  people.forEach((p, i) => { p.t = CARDS[i % CARDS.length]; p.c = AVC[i % AVC.length]; });
 }
 function setGreetings(rows) {
   greetings = rows.map(r => {
@@ -58,10 +68,14 @@ function setGreetings(rows) {
 }
 
 function setTheme(p) {
-  const el = $('vBoard');
-  el.style.setProperty('--theme', p ? p.t[0] : '#5a6378');
-  el.style.setProperty('--themeDark', p ? p.t[1] : '#3c4357');
-  document.documentElement.style.setProperty('--theme', p ? p.t[0] : '#2f6fe4');
+  const c = p ? p.t : null, el = $('vBoard'), r = document.documentElement.style;
+  el.style.setProperty('--pageBg', c ? c.bg : '#f6f3ee');
+  el.style.setProperty('--pageInk', c ? c.ink : '#1d2233');
+  el.style.setProperty('--title', c ? (c.title || c.accent) : '#1d2233');
+  el.style.setProperty('--theme', c ? c.accent : '#5a6378');
+  r.setProperty('--theme', c ? c.accent : '#2f6fe4');
+  const img = $('heroCard');
+  if (c) { if (img.getAttribute('src') !== c.img) img.src = c.img; img.hidden = false; } else img.hidden = true;
 }
 
 function post(g) {
@@ -87,9 +101,9 @@ function renderBoard() {
   $('boardNote').textContent = people.length ? `Album ${ALBUM}: ${plural(people.length, 'colleague')}. Greetings open only on each birthday (Ulaanbaatar time).` : '';
   if (state === 'loading') { setTheme(null); $('ribbon').textContent = ''; $('bTitle').textContent = 'Loading…'; $('bSub').textContent = ''; $('actions').innerHTML = ''; $('wallBox').innerHTML = ''; return; }
   if (!board) {
-    setTheme(null);
     const next = people.filter(p => status(p) === 'soon')[0];
     const last = people.filter(p => status(p) === 'done').slice(-1)[0];
+    setTheme(next || last || null);
     const t = today.split('-');
     $('ribbon').textContent = `Today is ${+t[2]} ${MONTHS[+t[1]-1]}`;
     $('bTitle').textContent = next ? `Next up: ${next.name}` : people.length ? 'Every birthday celebrated' : 'Birthday Album';
@@ -101,7 +115,7 @@ function renderBoard() {
   const p = byId(board), s = status(p), list = byPerson(p.id);
   setTheme(p);
   $('ribbon').textContent = s === 'today' ? `Today, ${p.d} ${MONTHS[p.m-1]}` : dateTxt(p);
-  $('bTitle').textContent = `Happy Birthday, ${p.name}!`;
+  $('bTitle').textContent = p.name;
   $('bSub').textContent = s === 'today' ? `${plural(list.length, 'greeting')} so far. Add yours before midnight.` : s === 'done' ? `${plural(list.length, 'greeting')} from the team. This board is complete.` : 'This board opens on the birthday.';
   let a = '';
   if (s === 'today' && !preview && state === 'ok') a += `<button class="add" id="addBtn">${plusIcon}Add a greeting</button>`;
@@ -118,7 +132,7 @@ function renderAlbum() {
   $('albumNote').textContent = `Album runs from ${START} to ${END}.`;
   $('covers').innerHTML = state === 'loading' ? '<p>Loading…</p>' : people.map(p => {
     const s = status(p), n = byPerson(p.id).length;
-    return `<button class="cover cv-${s}" data-open="${esc(p.id)}" style="--theme:${p.t[0]}"><div class="art"><span><b>Happy Birthday</b><strong>${esc(p.name)}</strong></span></div><div class="info"><span>${esc(dateTxt(p))}<small>${s === 'soon' ? 'Not open yet' : plural(n, 'greeting')}</small></span><span class="pill ${s}">${label[s]}</span></div></button>`;
+    return `<button class="cover cv-${s}" data-open="${esc(p.id)}" style="--theme:${p.t.accent}"><div class="art" style="--pageBg:${p.t.bg}"><img src="${p.t.img}" alt="" loading="lazy"></div><div class="info"><span><b>${esc(p.name)}</b>${esc(dateTxt(p))}<small>${s === 'soon' ? 'Not open yet' : plural(n, 'greeting')}</small></span><span class="pill ${s}">${label[s]}</span></div></button>`;
   }).join('');
 }
 

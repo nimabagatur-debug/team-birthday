@@ -115,6 +115,29 @@ pre.letter{white-space:pre-wrap;font:16px/1.7 Nunito,sans-serif;background:var(-
 .albumWrap .note{color:var(--soft)}
 @media(max-width:640px){.brand{margin-right:0;width:100%;justify-content:center}.top{justify-content:center}.wall{columns:1}.boardBg{min-height:0}}
 @media(prefers-reduced-motion:reduce){.post.new{animation:none}}
+
+/* Card-picture theme */
+.boardBg{background:var(--pageBg,#f6f3ee);color:var(--pageInk,#1d2233)}
+.bhead{color:var(--pageInk,#1d2233)}
+.heroCard{display:block;margin:0 auto 28px;max-width:min(820px,100%);max-height:60vh;width:auto;height:auto;border-radius:16px;box-shadow:0 18px 50px rgb(30 20 10/.25);background:#fff}
+.bhead h1{color:var(--title,var(--theme));text-shadow:none;margin:14px 0 8px}
+.ribbon{background:var(--theme);color:#fff}
+.add{background:var(--theme);color:#fff;box-shadow:0 8px 20px rgb(0 0 0/.15)}
+.add svg circle{fill:#fff}.add svg path{stroke:var(--theme)}
+.sec2{background:transparent;color:var(--title,var(--theme));border-color:currentColor}
+.chip{background:rgb(127 127 127/.15);color:var(--pageInk)}
+.chip[aria-pressed=true]{background:var(--theme);color:#fff}
+.emptyWall{color:var(--pageInk);border-color:var(--theme);opacity:.85}
+.note{color:var(--pageInk);opacity:.7}
+.back{background:var(--theme);color:#fff}
+.state{border:1px solid rgb(0 0 0/.08)}
+.banner{border:1px solid rgb(0 0 0/.08)}
+.post{box-shadow:0 6px 20px rgb(30 20 10/.12);border:1px solid rgb(0 0 0/.05)}
+.cover .art{background:var(--pageBg);padding:0;display:block;position:relative;height:0;padding-bottom:62.5%;aspect-ratio:auto}
+.cover .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.cover .info b{display:block;font-size:18px;font-weight:900}
+.cover.cv-today{outline:4px solid var(--theme)}
+@media(max-width:640px){.heroCard{max-height:none;width:100%;border-radius:12px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -129,6 +152,7 @@ pre.letter{white-space:pre-wrap;font:16px/1.7 Nunito,sans-serif;background:var(-
   <button class="back" id="backBtn" hidden>All boards</button>
   <div class="bhead">
     <div class="chips" id="chips"></div>
+    <img class="heroCard" id="heroCard" alt="" hidden>
     <span class="ribbon" id="ribbon"></span>
     <h1 id="bTitle"></h1>
     <p id="bSub"></p>
