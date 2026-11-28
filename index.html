@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Birthday Album</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a cheerful group card board, like a celebration wall the whole team signs
+   IDEA: every colleague gets a board; on their birthday it fills with greeting cards
+   PICTURE: a full-bleed festive pattern behind a big centered title and a masonry wall of white post cards
+   COLOUR and TYPE: each board has its own bright theme colour with a balloon and confetti pattern; white posts; Nunito throughout (Cyrillic ready)
+   LAYOUT: slim top bar; board = title, actions, wall; Album = grid of board covers; modal for adding a greeting */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fb,#10131c);--paper:light-dark(#ffffff,#1b2030);--ink:light-dark(#1d2233,#eef1f8);--soft:light-dark(#646b80,#a7aec2);--line:light-dark(#e4e7f0,#2c3346);--theme:#2f6fe4;--themeDark:#1f53b8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;font-weight:900}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffcf3f;outline-offset:3px}
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px max(4vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;text-decoration:none;color:inherit;margin-right:auto}
+.brand i{width:34px;height:34px;border-radius:10px;background:#ff5a5f;display:grid;place-items:center}
+.tabs{display:flex;gap:4px}
+.tabs a{text-decoration:none;color:var(--soft);font-weight:800;padding:8px 16px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.demo{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.demo input{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg)}
+
+.boardBg{background-color:var(--theme);background-image:var(--pat);background-size:220px 220px;min-height:calc(100vh - 61px);padding:clamp(28px,5vw,60px) max(4vw,14px) 60px}
+.bhead{text-align:center;color:#fff;max-width:900px;margin:0 auto}
+.chips{display:flex;justify-content:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.chip{background:rgb(255 255 255/.2);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:800;min-height:40px}
+.chip[aria-pressed=true]{background:#fff;color:var(--themeDark)}
+.ribbon{display:inline-block;background:rgb(0 0 0/.18);padding:6px 16px;border-radius:999px;font-weight:800;font-size:15px}
+.bhead h1{font-size:clamp(38px,7vw,76px);margin:16px 0 10px;text-shadow:0 3px 0 rgb(0 0 0/.15)}
+.bhead p{font-size:18px;margin:0 auto;max-width:44ch;opacity:.95}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:26px}
+.add{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--themeDark);border:0;border-radius:14px;min-height:56px;padding:12px 28px;font-weight:900;font-size:18px;box-shadow:0 8px 24px rgb(0 0 0/.18)}
+.add svg{width:22px;height:22px}
+.sec2{background:rgb(255 255 255/.16);color:#fff;border:2px solid rgb(255 255 255/.6);border-radius:14px;min-height:56px;padding:12px 22px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center}
+.state{display:inline-block;margin-top:24px;background:#fff;color:#1d2233;border-radius:14px;padding:12px 20px;font-weight:700}
+
+.wall{max-width:1180px;margin:40px auto 0;columns:4 250px;column-gap:18px}
+.post{break-inside:avoid;display:inline-block;width:100%;margin:0 0 18px;background:#fff;color:#1d2233;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgb(0 0 0/.16)}
+.post img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover}
+.post .msg{padding:16px 18px 6px;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.post.big .msg{font-size:21px;font-weight:700;padding-top:22px}
+.post footer{display:flex;align-items:center;gap:10px;padding:10px 18px 16px}
+.av{width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;font-weight:900;color:#1d2233;flex:none}
+.post footer b{display:block;font-size:15px}
+.post footer small{color:#7a8094;font-size:13px}
+.post{position:relative}.del{position:absolute;top:8px;right:8px;background:#fff;color:#c62f45;border:0;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;min-height:34px;box-shadow:0 2px 8px rgb(0 0 0/.2)}
+.banner{max-width:640px;margin:22px auto 0;background:#fff;color:#1d2233;border-radius:14px;padding:12px 18px;text-align:center;font-weight:700}
+.go:disabled{opacity:.6;cursor:wait}
+.post.new{animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.emptyWall{max-width:520px;margin:40px auto 0;text-align:center;color:#fff;border:3px dashed rgb(255 255 255/.6);border-radius:18px;padding:36px 20px;font-size:18px;font-weight:700}
+
+.albumWrap{max-width:1180px;margin:0 auto;padding:clamp(28px,4vw,52px) max(4vw,14px) 60px}
+.ahead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;margin-bottom:28px}
+.ahead h1{font-size:clamp(32px,5vw,48px)}
+.ahead p{color:var(--soft);margin:8px 0 0}
+.prog{min-width:220px;font-weight:800}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:#2bb673}
+.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.cover{text-align:start;border:0;padding:0;border-radius:18px;overflow:hidden;background:var(--paper);box-shadow:0 4px 16px rgb(20 30 60/.10);display:flex;flex-direction:column}
+.cover .art{background-color:var(--theme);background-image:var(--pat);background-size:160px 160px;aspect-ratio:16/10;display:grid;place-items:center;color:#fff;padding:14px;text-align:center;position:relative}
+.cover .art b{font-size:13px;font-weight:800;opacity:.9;display:block}
+.cover .art strong{font-size:26px;font-weight:900;line-height:1.1;display:block;margin-top:4px}
+.cover.cv-today{outline:4px solid #ffcf3f}
+.cover .info{padding:12px 16px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cover .info span{font-weight:800}
+.cover .info small{display:block;color:var(--soft);font-weight:600;font-size:14px}
+.pill{font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.done{background:light-dark(#dcf5e8,#173a2a);color:light-dark(#137a4b,#6fe0a8)}
+.today{background:#ffcf3f;color:#3a2a00}
+.soon{background:var(--bg);color:var(--soft)}
+.back{display:inline-flex;align-items:center;gap:6px;background:rgb(0 0 0/.18);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:800;min-height:44px;margin-bottom:18px}
+
+.overlay{position:fixed;inset:0;z-index:40;background:rgb(10 14 30/.55);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal{background:var(--paper);color:var(--ink);border-radius:20px;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 24px 60px rgb(0 0 0/.3)}
+.modal header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.modal header h2{font-size:22px}
+.x{background:var(--bg);border:0;border-radius:50%;width:44px;height:44px;font-size:22px;line-height:1}
+.mbody{padding:20px 22px 24px}
+label.f{display:block;font-weight:800;margin:0 0 6px}
+.row{margin-bottom:18px}
+select,textarea{width:100%;min-height:50px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+select:focus,textarea:focus{border-color:var(--theme);outline:none}
+textarea{min-height:140px;resize:vertical}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:4px}
+.drop{display:flex;align-items:center;gap:14px;border:2px dashed var(--line);border-radius:14px;padding:16px;cursor:pointer}
+.drop.over{border-color:var(--theme)}
+.drop i{width:46px;height:46px;border-radius:12px;background:var(--bg);display:grid;place-items:center;flex:none}
+.drop span{font-size:14px;color:var(--soft)}
+.drop b{display:block;color:var(--ink);font-size:16px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.preview{position:relative;margin-top:12px}
+.preview img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;display:block}
+.preview button{position:absolute;top:8px;right:8px;background:#fff;color:#1d2233;border:0;border-radius:999px;padding:6px 14px;font-weight:800;min-height:36px;box-shadow:0 2px 8px rgb(0 0 0/.2)}
+.err{color:#d6334a;font-weight:800;margin:0 0 12px}
+.err:empty{display:none}
+.go{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--theme);color:#fff;font-weight:900;font-size:18px}
+.fine{font-size:14px;color:var(--soft);text-align:center;margin:10px 0 0}
+pre.letter{white-space:pre-wrap;font:16px/1.7 Nunito,sans-serif;background:var(--bg);border-radius:12px;padding:16px;margin:0 0 14px;max-height:50vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#1d2233;color:#fff;padding:12px 20px;border-radius:12px;font-weight:800;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;width:10px;height:14px;top:-20px;border-radius:2px}
+.note{font-size:13px;color:rgb(255 255 255/.85);text-align:center;margin-top:40px}
+.albumWrap .note{color:var(--soft)}
+@media(max-width:640px){.brand{margin-right:0;width:100%;justify-content:center}.top{justify-content:center}.wall{columns:1}.boardBg{min-height:0}}
+@media(prefers-reduced-motion:reduce){.post.new{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#today"><i><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="8" rx="6" ry="7" fill="#fff"/><path d="M10 15l-1.5 2h3z" fill="#fff"/></svg></i>Birthday Album</a>
+  <nav class="tabs" aria-label="Pages"><a href="#today" id="tToday">Today</a><a href="#album" id="tAlbum">All boards</a></nav>
+  
+</header>
+
+<main id="vBoard" class="boardBg">
+  <button class="back" id="backBtn" hidden>All boards</button>
+  <div class="bhead">
+    <div class="chips" id="chips"></div>
+    <span class="ribbon" id="ribbon"></span>
+    <h1 id="bTitle"></h1>
+    <p id="bSub"></p>
+    <div class="actions" id="actions"></div>
+  </div>
+  <div class="banner" id="banner" hidden role="status"></div>
+  <div id="wallBox"></div>
+  <p class="note" id="boardNote"></p>
+</main>
+
+<main id="vAlbum" hidden>
+  <div class="albumWrap">
+    <div class="ahead">
+      <div><h1>All birthday boards</h1><p id="albumSub">One board for every colleague. Each fills up on their birthday and stays as a keepsake.</p></div>
+      <div class="prog"><span id="progTxt"></span><div class="bar"><i id="progBar"></i></div></div>
+    </div>
+    <div class="covers" id="covers"></div>
+    <p class="note" id="albumNote"></p>
+  </div>
+</main>
+
+<div class="overlay" id="addModal" hidden>
+  <form class="modal" id="form" novalidate role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <header><h2 id="mTitle">Greeting for Saraa</h2><button type="button" class="x" data-close aria-label="Close">×</button></header>
+    <div class="mbody">
+      <div class="row"><label class="f" for="from">Your name</label><select id="from"></select></div>
+      <div class="row"><label class="f" for="msg">Message</label><textarea id="msg" maxlength="500" placeholder="Write something warm…"></textarea><div class="meta"><span>Text, a photo, or both</span><span><span id="count">0</span> / 500</span></div></div>
+      <div class="row">
+        <label class="drop" id="drop" for="photo"><i><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="6" width="22" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="13" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 6l2-3h4l2 3" fill="none" stroke="currentColor" stroke-width="2"/></svg></i><span><b>Add a photo</b>JPG, PNG or WebP, up to 2 MB</span><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="preview" id="preview" hidden><img id="pImg" alt="Selected photo"><button type="button" id="pDel">Remove</button></div>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="go">Post greeting</button>
+      <p class="fine">Posted greetings can't be edited later.</p>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="sumModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <header><h2 id="sTitle">Summary to send</h2><button type="button" class="x" data-close aria-label="Close">×</button></header>
+    <div class="mbody"><pre class="letter" id="letter"></pre><button class="go" id="copyBtn">Copy text</button><p class="fine" id="copied" hidden></p></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
