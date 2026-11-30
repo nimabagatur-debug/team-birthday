@@ -365,7 +365,7 @@ let rvSlides = [], rvI = 0, rvTimer = null, rvPaused = false;
 const RV_MS = 6500;
 function buildSlides() {
   const s = [];
-  s.push(`<div class="slide center"><div><div class="date">Mobicom Transmission Network Team</div><div class="big">Our ${ALBUM}<br>in birthdays</div><div class="stats"><div><strong>${people.length}</strong>birthdays</div><div><strong>${greetings.length}</strong>greetings</div><div><strong>${greetings.filter(g => g.photo).length}</strong>photos</div><div><strong>${reactions.length}</strong>reactions</div></div></div></div>`);
+  s.push(`<div class="slide center"><div><div class="date">Transmission Team</div><div class="big">Our ${ALBUM}<br>in birthdays</div><div class="stats"><div><strong>${people.length}</strong>birthdays</div><div><strong>${greetings.length}</strong>greetings</div><div><strong>${greetings.filter(g => g.photo).length}</strong>photos</div><div><strong>${reactions.length}</strong>reactions</div></div></div></div>`);
   for (const p of people) {
     const list = byPerson(p.id); if (!list.length) continue;
     const quotes = list.filter(g => g.text).slice(0, 3).map(g => `<div class="q">${esc(g.text.length > 140 ? g.text.slice(0, 137) + '…' : g.text)}<b>${esc(g.from)}</b></div>`).join('');

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Birthday Album – Mobicom Transmission Network Team</title>
+<title>Birthday Album – Transmission Team</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a cheerful group card board, like a celebration wall the whole team signs
    IDEA: every colleague gets a board; on their birthday it fills with greeting cards
@@ -216,12 +216,132 @@ pre.letter{white-space:pre-wrap;font:16px/1.7 Nunito,sans-serif;background:var(-
 .balloons svg{position:absolute;bottom:-160px;width:70px;height:140px}
 @media(max-width:640px){.rvStage{place-items:start center}.slide{grid-template-columns:1fr}.slide img.card{max-height:26vh}.slide h2{font-size:34px}.me{order:3}}
 @media(prefers-reduced-motion:reduce){.slide{animation:none}}
+/* =====================================================================
+   SCRAPBOOK THEME — the new look (cream paper, polaroids, washi tape).
+   Everything above still works; these rules only change how it looks.
+   ===================================================================== */
+:root{color-scheme:light;--bg:#fbf6ec;--paper:#fffdf8;--ink:#3b2f2a;--soft:#8a7b70;--line:#eadfcd;
+  --coral:#e8705f;--coralDark:#c9553f;--mustard:#e9b949;--hand:'Caveat',cursive;
+  --shadow:0 2px 4px rgb(59 47 42/.06),0 8px 24px rgb(59 47 42/.09)}
+body{background-color:var(--bg);background-image:radial-gradient(rgb(59 47 42/.07) 1px,transparent 1px);background-size:22px 22px;color:var(--ink)}
+:focus-visible{outline-color:var(--coral)}
+
+/* Top bar */
+.top{background:rgb(251 246 236/.92);backdrop-filter:blur(8px);border-bottom:1px dashed var(--line)}
+.brand i{background:var(--coral);border-radius:50%}
+.bt b{font-family:var(--hand);font-size:28px;font-weight:700;line-height:1}
+.bt small{color:var(--soft)}
+.tabs a[aria-current=page]{background:#f3ead9;color:var(--ink)}
+.me{background:#fff;border:2px solid var(--line)}
+
+/* Birthday board */
+.boardBg{background:transparent;color:var(--ink)}
+.bhead{color:var(--ink)}
+.heroWrap{position:relative;display:inline-block;max-width:min(600px,100%);margin:6px auto 30px;rotate:-2deg}
+.heroWrap:has(img[hidden]){display:none}
+.heroWrap::before{content:"";position:absolute;top:-12px;left:50%;width:110px;height:28px;transform:translateX(-50%) rotate(-3deg);background:rgb(233 185 73/.6);z-index:1}
+.heroCard{margin:0;max-width:100%;max-height:52vh;background:#fff;padding:12px 12px 44px;border-radius:4px;box-shadow:var(--shadow)}
+.ribbon{background:#fde7e2;color:var(--coralDark);font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px}
+.bhead h1{font-family:var(--hand);font-weight:700;color:var(--ink);font-size:clamp(52px,10vw,96px);line-height:1;margin:14px 0 6px}
+.bhead p{color:var(--soft)}
+.zodiac{background:#f3ead9;color:var(--ink)}
+.add{background:var(--coral);color:#fff;border-radius:999px;box-shadow:0 4px 0 var(--coralDark);transition:transform .15s,box-shadow .15s}
+.add:hover{transform:translateY(-1px)}
+.add:active{transform:translateY(3px);box-shadow:0 1px 0 var(--coralDark)}
+.add svg path{stroke:var(--coral)}
+.sec2{background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:999px}
+.sec2:hover{border-color:var(--coral)}
+.state{background:#fff;color:var(--ink);border:2px dashed var(--line);border-radius:999px}
+.chip{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.back{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.banner{background:#fff4dc;color:#7a5a12;border:0;border-left:4px solid var(--mustard);border-radius:8px}
+
+/* Greeting wall: taped notes and polaroids */
+.wall{columns:3 260px;column-gap:24px;margin-top:44px}
+.post{background:var(--paper);color:var(--ink);border:0;border-radius:6px;overflow:visible;box-shadow:var(--shadow);margin:16px 0 28px;transition:rotate .25s,scale .25s}
+.post::before{content:"";position:absolute;top:-11px;left:50%;width:86px;height:24px;transform:translateX(-50%) rotate(-3deg);background:rgb(233 185 73/.55);z-index:2}
+.post:nth-child(3n+1){rotate:-1.2deg}
+.post:nth-child(3n+2){rotate:1deg}
+.post:nth-child(3n+2)::before{background:rgb(232 112 95/.42)}
+.post:nth-child(3n)::before{background:rgb(138 182 214/.5)}
+.post:nth-child(4n+1){background:#fff8e6}
+.post:nth-child(4n+3){background:#f2f7f3}
+.post:hover{rotate:0deg;scale:1.02}
+.post > img{width:calc(100% - 20px);margin:10px 10px 0;border-radius:2px;background:#fff}
+.post .msg{font-family:var(--hand);font-size:25px;line-height:1.2;padding:18px 18px 4px}
+.post.big .msg{font-size:31px;font-weight:700;padding-top:24px}
+.post footer small{color:var(--soft)}
+.post .stkBadge{top:20px;left:20px}
+.rx{background:#fff;border-color:var(--line);color:var(--ink)}
+.rx[aria-pressed=true]{background:#fde7e2;border-color:var(--coral)}
+.emptyWall{background:var(--paper);color:var(--soft);border:2px dashed var(--line);border-radius:20px;opacity:1;font-family:var(--hand);font-size:30px;font-weight:700}
+.thanks{position:relative;background:#fff8e6;color:var(--ink);border:0;border-radius:6px;rotate:-1deg;box-shadow:var(--shadow)}
+.thanks::before{content:"";position:absolute;top:-11px;left:50%;width:86px;height:24px;transform:translateX(-50%) rotate(2deg);background:rgb(232 112 95/.42)}
+.thanks h3{color:var(--coralDark)}
+.thanks p{font-family:var(--hand);font-size:27px;line-height:1.2}
+.upcoming h2{font-family:var(--hand);font-size:34px;font-weight:700;color:var(--ink)}
+.upc{background:var(--paper);color:var(--ink);box-shadow:var(--shadow);transition:rotate .2s,translate .2s}
+.upc:hover{rotate:-1deg;translate:0 -3px}
+.upc small{color:var(--soft)}
+.upc .days{color:var(--coral)}
+.note,.albumWrap .note{color:var(--soft);opacity:1}
+
+/* All boards */
+.ahead h1{font-family:var(--hand);font-size:clamp(44px,6vw,64px);font-weight:700}
+.bar{background:#f3ead9}.bar i{background:var(--coral)}
+.monthNav{background:rgb(251 246 236/.95)}
+.mchip{background:#fff;border:2px solid var(--line)}
+.mchip.now{border-color:var(--coral);box-shadow:none}
+.msec header{border-bottom:2px dashed var(--line)}
+.msec header h2{font-family:var(--hand);font-size:38px;font-weight:700}
+.msec.now header{border-color:var(--coral)}
+.cover{background:#fff;border-radius:4px;padding:10px 10px 0;box-shadow:var(--shadow);overflow:visible;transition:rotate .2s,translate .2s}
+.mgrid .cover:nth-child(3n+1){rotate:-1deg}
+.mgrid .cover:nth-child(3n+2){rotate:.8deg}
+.cover:hover{rotate:0deg;translate:0 -3px}
+.cover .art{border-radius:2px;overflow:hidden}
+.cover .info{padding:10px 4px 12px}
+.cover .info b{font-family:var(--hand);font-size:28px;font-weight:700;line-height:1}
+.cover.cv-today{outline:3px solid var(--coral);outline-offset:4px}
+.pill.today{background:#fde7e2;color:var(--coralDark)}
+.pill.soon{background:#eef3f8;color:#4a6f8c}
+.pill.done{background:#eef4ef;color:#4f7a5c}
+.yr{background:var(--paper);border:0;box-shadow:var(--shadow)}
+.yr h2{font-family:var(--hand);font-size:clamp(32px,4vw,42px);font-weight:700}
+.play{background:var(--ink);border-radius:999px}
+.award{background:#f6efe2}
+
+/* Pop-up forms */
+.modal{background:var(--paper)}
+.modal header{border-bottom:1px dashed var(--line)}
+.modal header h2{font-family:var(--hand);font-size:34px;font-weight:700}
+.x{background:#f3ead9}
+select,textarea{background:#fff;border-color:var(--line)}
+select:focus,textarea:focus{border-color:var(--coral)}
+.drop{background:#fff}.drop.over{border-color:var(--coral)}.drop i{background:#f3ead9}
+.stk{background:#fff;border-color:var(--line)}
+.stk[aria-checked=true]{border-color:var(--coral);box-shadow:0 0 0 3px rgb(232 112 95/.25)}
+.go{background:var(--coral);border-radius:999px;box-shadow:0 4px 0 var(--coralDark)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--coralDark)}
+form .fine{background:#fff4dc;border-left:4px solid var(--mustard);border-radius:8px;padding:8px 12px;text-align:left;color:#7a5a12}
+.toast{background:var(--ink);border-radius:999px}
+
+/* Album rules (page footer) */
+.siteFoot{border-top:1px dashed var(--line);padding:32px 16px 36px}
+.rules{max-width:640px;margin:0 auto;background:var(--paper);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow)}
+.rules h2{font-family:var(--hand);font-size:32px;font-weight:700;line-height:1;margin-bottom:12px}
+.rules ol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px}
+.rules li::marker{font-weight:800;color:var(--coralDark)}
+.credit{text-align:center;color:var(--soft);font-size:13px;font-weight:700;margin:18px 0 0}
+@media(max-width:640px){.wall{columns:1}.heroCard{padding:8px 8px 30px}}
+@media(prefers-reduced-motion:reduce){.post,.cover,.upc{transition:none}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#today"><i><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="8" rx="6" ry="7" fill="#fff"/><path d="M10 15l-1.5 2h3z" fill="#fff"/></svg></i><span class="bt"><b>Birthday Album</b><small>of Mobicom Transmission Network Team</small></span></a>
+  <a class="brand" href="#today"><i><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="8" rx="6" ry="7" fill="#fff"/><path d="M10 15l-1.5 2h3z" fill="#fff"/></svg></i><span class="bt"><b>Birthday Album</b><small>of Transmission Team</small></span></a>
   <nav class="tabs" aria-label="Pages"><a href="#today" id="tToday">Today</a><a href="#album" id="tAlbum">All boards</a></nav>
   <button class="me" id="meBtn" type="button">Who are you?</button>
 </header>
@@ -230,7 +350,7 @@ pre.letter{white-space:pre-wrap;font:16px/1.7 Nunito,sans-serif;background:var(-
   <button class="back" id="backBtn" hidden>All boards</button>
   <div class="bhead">
     <div class="chips" id="chips"></div>
-    <img class="heroCard" id="heroCard" alt="" hidden>
+    <div class="heroWrap"><img class="heroCard" id="heroCard" alt="" hidden></div>
     <span class="ribbon" id="ribbon"></span>
     <h1 id="bTitle"></h1>
     <p class="zodiac" id="zodiac" hidden></p>
@@ -256,6 +376,19 @@ pre.letter{white-space:pre-wrap;font:16px/1.7 Nunito,sans-serif;background:var(-
     <p class="note" id="albumNote"></p>
   </div>
 </main>
+
+<footer class="siteFoot">
+  <div class="rules">
+    <h2>Album rules:</h2>
+    <ol>
+      <li>Pick your name from the list.</li>
+      <li>Greetings can only be posted on the birthday (if it falls on a weekend or holiday, you can post a little early or late).</li>
+      <li>Posts can’t be edited afterward.</li>
+      <li>This album is for our team only. Please don’t share the link, greetings or photos outside the team.</li>
+    </ol>
+  </div>
+  <p class="credit">Transmission Team · Birthday Album 2027</p>
+</footer>
 
 <div class="overlay" id="addModal" hidden>
   <form class="modal" id="form" novalidate role="dialog" aria-modal="true" aria-labelledby="mTitle">
