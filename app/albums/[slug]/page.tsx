@@ -8,7 +8,8 @@ import { PhotoUploader } from "@/components/PhotoUploader";
 import { ShareButton } from "@/components/ShareButton";
 import { SmartImage } from "@/components/SmartImage";
 import { WishesWall } from "@/components/WishesWall";
-import { getAlbum, getAlbumPhotos, getViewer, getWishes } from "@/lib/data";
+import { getAlbum, getAlbumPhotos, getHolidaySet, getViewer, getWishes } from "@/lib/data";
+import { wishStatus } from "@/lib/holidays";
 import { formatDate, formatMonthDay } from "@/lib/dates";
 import { ALBUM_YEAR, phaseOf } from "@/lib/season";
 
@@ -22,11 +23,15 @@ export default async function AlbumPage({ params }: { params: Promise<{ slug: st
   const [album, viewer] = await Promise.all([getAlbum(slug), getViewer()]);
   if (!album || !viewer) notFound();
   const year = Number(album.celebration_date.slice(0, 4));
-  const [photos, wishes] = await Promise.all([getAlbumPhotos(album.id), getWishes(album.employee.id, year)]);
+  const [photos, wishes, holidays] = await Promise.all([getAlbumPhotos(album.id), getWishes(album.employee.id, year), getHolidaySet()]);
   const e = album.employee;
   const phase = phaseOf();
   const open = phase === "open";
-  const closedNote = open ? undefined : phase === "before" ? `Opens on January 1, ${ALBUM_YEAR}.` : `The ${ALBUM_YEAR} album is complete and view-only.`;
+  const status = wishStatus(e, holidays);
+  const isSelf = viewer.employee_id === e.id;
+  const closedNote = !open
+    ? (phase === "before" ? `Opens on January 1, ${ALBUM_YEAR}.` : `The ${ALBUM_YEAR} album is complete and view-only.`)
+    : status.open ? undefined : status.message;
 
   return (
     <article>
@@ -73,7 +78,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ slug: st
       )}
 
       <div className="container-page mt-16">
-        <WishesWall wishes={wishes} employeeId={e.id} employeeName={e.full_name} year={year} albumId={album.id} viewer={viewer} canWrite={open} closedNote={closedNote} />
+        <WishesWall wishes={wishes} employeeId={e.id} employeeName={e.full_name} year={year} albumId={album.id} viewer={viewer} canWrite={open && status.open && !isSelf} closedNote={closedNote} reactionsOpen={open} />
       </div>
     </article>
   );

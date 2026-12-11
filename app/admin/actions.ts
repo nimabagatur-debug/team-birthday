@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { ALLOWED_IMAGE_TYPES, MAX_UPLOAD_MB, MEDIA_BUCKET } from "@/lib/config";
+import { MEDIA_BUCKET } from "@/lib/config";
 import { DEMO_RESULT, IS_DEMO, requireAdmin } from "@/lib/auth";
 import { slugify } from "@/lib/utils";
 import type { ActionResult } from "@/lib/types";
@@ -10,18 +10,6 @@ import { ALBUM_YEAR, inAlbumYear } from "@/lib/season";
 const fail = (error: string): ActionResult => ({ ok: false, error });
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const done = (message: string): ActionResult => { revalidatePath("/", "layout"); return { ok: true, message }; };
-
-type Admin = Exclude<Awaited<ReturnType<typeof requireAdmin>>, { error: ActionResult }>;
-
-async function uploadImage(r: Admin, file: FormDataEntryValue | null, folder: string): Promise<string | null | ActionResult> {
-  if (!(file instanceof File) || file.size === 0) return null;
-  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) return fail("Use a JPG, PNG, WebP or GIF image.");
-  if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return fail(`Images must be under ${MAX_UPLOAD_MB} MB.`);
-  const path = `${folder}/${crypto.randomUUID()}.${file.type.split("/")[1]}`;
-  const { error } = await r.supabase.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: file.type });
-  return error ? fail(error.message) : path;
-}
-const isFail = (v: unknown): v is ActionResult => typeof v === "object" && v !== null && "ok" in v;
 
 /* ── Departments ── */
 export async function saveDepartment(f: FormData): Promise<ActionResult> {
@@ -53,9 +41,8 @@ export async function saveEmployee(f: FormData): Promise<ActionResult> {
     full_name: str(f, "full_name"), job_title: str(f, "job_title") || null, email: str(f, "email").toLowerCase() || null,
     bio: str(f, "bio") || null, department_id: str(f, "department_id") || null, birth_month: m, birth_day: d,
   };
-  const photo = await uploadImage(r, f.get("photo"), "people");
-  if (isFail(photo)) return photo;
-  if (photo) row.photo_url = photo;
+  const photo = str(f, "photo_path");
+  if (photo) { if (!photo.startsWith("people/") || photo.includes("..")) return fail("Invalid photo"); row.photo_url = photo; }
   if (f.get("remove_photo") === "on") row.photo_url = null;
   const { error } = id ? await r.supabase.from("employees").update(row).eq("id", id) : await r.supabase.from("employees").insert(row);
   return error ? fail(error.message) : done(id ? "Employee updated" : "Employee added");
@@ -77,9 +64,8 @@ export async function saveAlbum(f: FormData): Promise<ActionResult> {
   const row: Record<string, unknown> = {
     title, employee_id: str(f, "employee_id"), celebration_date: str(f, "celebration_date"), description: str(f, "description") || null,
   };
-  const cover = await uploadImage(r, f.get("cover"), "covers");
-  if (isFail(cover)) return cover;
-  if (cover) row.cover_url = cover;
+  const cover = str(f, "cover_path");
+  if (cover) { if (!cover.startsWith("covers/") || cover.includes("..")) return fail("Invalid photo"); row.cover_url = cover; }
   if (!id) {
     row.slug = `${slugify(title)}-${Math.random().toString(36).slice(2, 6)}`;
     row.created_by = r.viewer.id;
@@ -156,4 +142,20 @@ export async function deleteInvite(f: FormData): Promise<ActionResult> {
   const r = await requireAdmin(); if ("error" in r) return r.error;
   const { error } = await r.supabase.from("invites").delete().eq("email", str(f, "email"));
   return error ? fail(error.message) : done("Invite removed");
+}
+
+/* ── Holidays ── */
+export async function saveHoliday(f: FormData): Promise<ActionResult> {
+  if (IS_DEMO) return DEMO_RESULT;
+  const r = await requireAdmin(); if ("error" in r) return r.error;
+  const day = str(f, "day"); const name = str(f, "name");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !name) return fail("Date and name are required.");
+  const { error } = await r.supabase.from("holidays").upsert({ day, name });
+  return error ? fail(error.message) : done("Holiday saved");
+}
+export async function deleteHoliday(f: FormData): Promise<ActionResult> {
+  if (IS_DEMO) return DEMO_RESULT;
+  const r = await requireAdmin(); if ("error" in r) return r.error;
+  const { error } = await r.supabase.from("holidays").delete().eq("day", str(f, "day"));
+  return error ? fail(error.message) : done("Holiday removed");
 }

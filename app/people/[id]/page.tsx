@@ -4,7 +4,8 @@ import { Avatar } from "@/components/Avatar";
 import { ConfettiOnMount, ConfettiSpecks } from "@/components/Confetti";
 import { Countdown } from "@/components/Countdown";
 import { WishesWall } from "@/components/WishesWall";
-import { getAlbums, getEmployee, getViewer, getWishes } from "@/lib/data";
+import { getAlbums, getEmployee, getHolidaySet, getViewer, getWishes } from "@/lib/data";
+import { wishStatus } from "@/lib/holidays";
 import { formatDate, formatMonthDay, ymdToIso } from "@/lib/dates";
 import { albumBirthday } from "@/lib/birthdays";
 import { ALBUM_YEAR, phaseOf } from "@/lib/season";
@@ -21,8 +22,14 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   if (!e || !viewer) notFound();
   const bday = albumBirthday(e);
   const isToday = bday.days === 0;
-  const open = phaseOf() === "open";
-  const wishes = await getWishes(e.id, ALBUM_YEAR);
+  const phase = phaseOf();
+  const open = phase === "open";
+  const [wishes, holidays] = await Promise.all([getWishes(e.id, ALBUM_YEAR), getHolidaySet()]);
+  const status = wishStatus(e, holidays);
+  const isSelf = viewer.employee_id === e.id;
+  const note = isSelf ? (status.open ? undefined : status.message || undefined)
+    : !open ? (phase === "before" ? `Wishes open in ${ALBUM_YEAR}. ${status.message}` : `The ${ALBUM_YEAR} album is complete and view-only.`)
+    : status.open ? undefined : status.message;
   const theirAlbums = albums.filter((a) => a.employee.id === e.id);
 
   return (
@@ -45,8 +52,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
 
       <div className="mt-12">
         <WishesWall wishes={wishes} employeeId={e.id} employeeName={e.full_name} year={ALBUM_YEAR} viewer={viewer}
-          canWrite={open && viewer.employee_id !== e.id}
-          closedNote={!open ? (phaseOf() === "before" ? `Wishes open on January 1, ${ALBUM_YEAR}.` : `The ${ALBUM_YEAR} album is complete and view-only.`) : undefined} />
+          canWrite={open && status.open && !isSelf} closedNote={note} reactionsOpen={open} />
       </div>
 
       {theirAlbums.length > 0 && (

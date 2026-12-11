@@ -4,8 +4,9 @@ import { Pencil, Trash2 } from "lucide-react";
 import { ActionForm } from "@/components/ActionForm";
 import { Avatar } from "@/components/Avatar";
 import { SmartImage } from "@/components/SmartImage";
+import { PhotoField } from "@/components/PhotoField";
 import * as A from "./actions";
-import { getAlbums, getAllWishesForAdmin, getDepartments, getEmployees, getRecentPhotos, getUsersAndInvites, getViewer } from "@/lib/data";
+import { getAlbums, getAllWishesForAdmin, getDepartments, getEmployees, getHolidays, getRecentPhotos, getUsersAndInvites, getViewer } from "@/lib/data";
 import { formatDate, formatMonthDay, relativeTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { displayLogin } from "@/lib/config";
@@ -15,7 +16,7 @@ export const metadata = { title: "Admin" };
 
 const TABS = [
   ["employees", "Employees"], ["departments", "Departments"], ["albums", "Albums"],
-  ["photos", "Photos"], ["wishes", "Wishes"], ["users", "Users & permissions"],
+  ["photos", "Photos"], ["wishes", "Wishes"], ["holidays", "Holidays"], ["users", "Users & permissions"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -40,6 +41,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {tab === "albums" && <AlbumsTab employees={employees} />}
       {tab === "photos" && <PhotosTab />}
       {tab === "wishes" && <WishesTab />}
+      {tab === "holidays" && <HolidaysTab />}
       {tab === "users" && <UsersTab employees={employees} viewerId={viewer.id} />}
     </div>
   );
@@ -71,8 +73,9 @@ function EmployeeFields({ e, departments }: { e?: Employee; departments: Departm
         </select></div>
       <div><label className="label">Job title</label><input name="job_title" className="input" defaultValue={e?.job_title ?? ""} /></div>
       <div><label className="label">Work e-mail <span className="font-normal text-ink-muted">(links their login)</span></label><input name="email" type="email" className="input" defaultValue={e?.email ?? ""} /></div>
-      <div><label className="label">Photo</label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="w-full min-w-0 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-sand file:px-4 file:py-2 file:font-bold file:text-ink pt-2" />
-        {e?.photo_path && <label className="flex items-center gap-2 text-sm mt-2"><input type="checkbox" name="remove_photo" /> Remove current photo</label>}</div>
+      <div><PhotoField name="photo_path" folder="people" label="Employee photo" current={e?.photo} />
+        {e?.photo_path && <label className="flex items-center gap-2 text-sm mt-2"><input type="checkbox" name="remove_photo" /> Remove admin-set photo</label>}
+        <p className="text-xs text-ink-muted mt-1">If the person uploads their own profile picture, theirs is shown instead.</p></div>
       <div className="sm:col-span-2"><label className="label">Short bio</label><textarea name="bio" rows={2} className="input h-auto py-3" defaultValue={e?.bio ?? ""} /></div>
     </div>
   );
@@ -150,7 +153,7 @@ function AlbumFields({ a, employees }: { a?: Album; employees: Employee[] }) {
         </select></div>
       <div><label className="label">Celebration date</label><input name="celebration_date" type="date" min="2027-01-01" max="2027-12-31" className="input" defaultValue={a?.celebration_date} required /></div>
       <div className="sm:col-span-2"><label className="label">Description</label><textarea name="description" rows={2} className="input h-auto py-3" defaultValue={a?.description ?? ""} /></div>
-      <div className="sm:col-span-2"><label className="label">Cover photo</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="w-full min-w-0 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-sand file:px-4 file:py-2 file:font-bold file:text-ink" /></div>
+      <div className="sm:col-span-2"><PhotoField name="cover_path" folder="covers" label="Cover photo" current={a?.cover} round={false} /></div>
     </div>
   );
 }
@@ -276,6 +279,33 @@ async function UsersTab({ employees, viewerId }: { employees: Employee[]; viewer
           )}
         </Panel>
       </div>
+    </div>
+  );
+}
+
+/* ── Holidays ── */
+async function HolidaysTab() {
+  const holidays = await getHolidays();
+  return (
+    <div className="grid lg:grid-cols-[1fr_380px] gap-6 items-start [&>*]:min-w-0">
+      <Panel title={`Public holidays (${holidays.length})`}>
+        <p className="text-sm text-ink-muted mb-4">If a birthday falls on a weekend or one of these days, greetings can also be sent on the working day before and the working day after.</p>
+        <ul className="divide-y divide-line">
+          {holidays.map((h) => (
+            <li key={h.day} className="py-2.5 flex items-center gap-3">
+              <span className="chip bg-butter w-28 justify-center">{formatDate(h.day, { weekday: "short", month: "short", day: "numeric" })}</span>
+              <span className="flex-1 font-semibold">{h.name}</span>
+              <DeleteButton action={A.deleteHoliday} fields={{ day: h.day }} confirmText={`Remove ${h.name} (${h.day})?`} />
+            </li>
+          ))}
+        </ul>
+      </Panel>
+      <Panel title="Add holiday">
+        <ActionForm action={A.saveHoliday} className="flex flex-col gap-4" submitLabel="Add holiday" resetOnSuccess>
+          <div><label className="label">Date</label><input name="day" type="date" min="2026-12-01" max="2028-01-31" className="input" required /></div>
+          <div><label className="label">Name</label><input name="name" className="input" placeholder="e.g. Tsagaan Sar" required /></div>
+        </ActionForm>
+      </Panel>
     </div>
   );
 }

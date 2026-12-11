@@ -2,10 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { ALLOWED_IMAGE_TYPES, MAX_UPLOAD_MB, MEDIA_BUCKET, WISH_EMOJIS } from "@/lib/config";
+import { MEDIA_BUCKET, WISH_EMOJIS } from "@/lib/config";
 import { DEMO_RESULT, IS_DEMO, requireMember } from "@/lib/auth";
 import type { ActionResult } from "@/lib/types";
 import { ALBUM_YEAR, phaseOf } from "@/lib/season";
+import { getEmployee, getHolidaySet } from "@/lib/data";
+import { wishStatus } from "@/lib/holidays";
+
+async function wishClosed(employeeId: string): Promise<ActionResult | null> {
+  const e = await getEmployee(employeeId);
+  if (!e) return { ok: false, error: "Unknown person" };
+  const s = wishStatus(e, await getHolidaySet());
+  return s.open ? null : { ok: false, error: s.message };
+}
 
 /** Members can only add, react or remove things during the album year. */
 function closed(): ActionResult | null {
@@ -24,6 +33,7 @@ export async function addWish(input: { employeeId: string; year: number; albumId
   if (message.length > 1000) return fail("Please keep wishes under 1000 characters.");
   if (input.year !== ALBUM_YEAR) return fail(`Wishes are only for ${ALBUM_YEAR} birthdays.`);
   const c = closed(); if (c) return c;
+  const w = await wishClosed(input.employeeId); if (w) return w;
   if (IS_DEMO) return DEMO_RESULT;
   const r = await requireMember();
   if ("error" in r) return r.error;
@@ -40,7 +50,11 @@ export async function deleteWish(id: string): Promise<ActionResult> {
   if (IS_DEMO) return DEMO_RESULT;
   const r = await requireMember();
   if ("error" in r) return r.error;
-  if (r.viewer.role !== "admin") { const c = closed(); if (c) return c; }
+  if (r.viewer.role !== "admin") {
+    const c = closed(); if (c) return c;
+    const { data: wish } = await r.supabase.from("birthday_wishes").select("employee_id").eq("id", id).maybeSingle();
+    if (wish) { const w = await wishClosed(wish.employee_id); if (w) return { ok: false, error: "Wishes can only be removed on the days they can be sent." }; }
+  }
   const { error } = await r.supabase.from("birthday_wishes").delete().eq("id", id);
   if (error) return fail(error.message);
   revalidatePath("/", "layout");
@@ -111,14 +125,10 @@ export async function updateAccount(form: FormData): Promise<ActionResult> {
   const full_name = String(form.get("full_name") ?? "").trim().slice(0, 100);
   const update: Record<string, string> = {};
   if (full_name) update.full_name = full_name;
-  const file = form.get("avatar");
-  if (file instanceof File && file.size > 0) {
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) return fail("Use a JPG, PNG, WebP or GIF image.");
-    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return fail(`Images must be under ${MAX_UPLOAD_MB} MB.`);
-    const path = `avatars/${r.viewer.id}/${crypto.randomUUID()}.${file.type.split("/")[1]}`;
-    const up = await r.supabase.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: file.type });
-    if (up.error) return fail(up.error.message);
-    update.avatar_url = path;
+  const avatar = String(form.get("avatar_path") ?? "");
+  if (avatar) {
+    if (!avatar.startsWith(`avatars/${r.viewer.id}/`) || avatar.includes("..")) return fail("Invalid photo");
+    update.avatar_url = avatar;
   }
   const { error } = await r.supabase.from("profiles").update(update).eq("id", r.viewer.id);
   if (error) return fail(error.message);

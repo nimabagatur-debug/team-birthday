@@ -4,6 +4,7 @@ import { IS_DEMO, MEDIA_BUCKET } from "./config";
 import { createClient } from "./supabase/server";
 import * as demo from "./demo-data";
 import type { Album, Department, Employee, Invite, Photo, UserRow, Viewer, Wish } from "./types";
+import { DEFAULT_HOLIDAYS_2027, type Holiday } from "./holidays";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
@@ -40,16 +41,21 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   };
 });
 
+/** A person's own profile picture wins; the admin-set employee photo is the fallback. */
+const ownAvatar = (r: Row): string | null => (r.profiles ?? []).find((p: Row) => p.avatar_url)?.avatar_url ?? null;
+const employeeMedia = (r: Row | null | undefined) => (r ? [ownAvatar(r), r.photo_url] : []);
+
 function mapEmployee(r: Row, media: Map<string, string>): Employee {
+  const own = ownAvatar(r);
   return {
     id: r.id, full_name: r.full_name, job_title: r.job_title, email: r.email, bio: r.bio,
     birth_month: r.birth_month, birth_day: r.birth_day,
-    photo: r.photo_url ? media.get(r.photo_url) ?? null : null, photo_path: r.photo_url ?? null,
+    photo: (own && media.get(own)) || (r.photo_url ? media.get(r.photo_url) ?? null : null), photo_path: r.photo_url ?? null,
     department: r.department ? { id: r.department.id, name: r.department.name, color: r.department.color } : null,
   };
 }
 
-const EMP_SELECT = "*, department:departments(id,name,color)";
+const EMP_SELECT = "*, department:departments(id,name,color), profiles(avatar_url)";
 
 export const getDepartments = cache(async (): Promise<Department[]> => {
   if (IS_DEMO) return demo.demoDepartments;
@@ -63,7 +69,7 @@ export const getEmployees = cache(async (): Promise<Employee[]> => {
   const supabase = await createClient();
   const { data } = await supabase.from("employees").select(EMP_SELECT).order("full_name");
   const rows = data ?? [];
-  const media = await resolveMedia(rows.map((r: Row) => r.photo_url));
+  const media = await resolveMedia(rows.flatMap((r: Row) => employeeMedia(r)));
   return rows.map((r: Row) => mapEmployee(r, media));
 });
 
@@ -79,7 +85,7 @@ export const getAlbums = cache(async (): Promise<Album[]> => {
     .select(`*, employee:employees(${EMP_SELECT}), photos:album_photos(count)`)
     .order("celebration_date", { ascending: false });
   const rows = data ?? [];
-  const media = await resolveMedia(rows.flatMap((r: Row) => [r.cover_url, r.employee?.photo_url]));
+  const media = await resolveMedia(rows.flatMap((r: Row) => [r.cover_url, ...employeeMedia(r.employee)]));
   return rows.map((r: Row) => ({
     id: r.id, slug: r.slug, title: r.title, description: r.description, celebration_date: r.celebration_date,
     cover: r.cover_url ? media.get(r.cover_url) ?? null : null, cover_path: r.cover_url,
@@ -183,4 +189,15 @@ export async function getUsersAndInvites(): Promise<{ users: UserRow[]; invites:
     supabase.from("invites").select("email,role,created_at").order("created_at", { ascending: false }),
   ]);
   return { users: (users ?? []) as UserRow[], invites: (invites ?? []) as Invite[] };
+}
+
+export const getHolidays = cache(async (): Promise<Holiday[]> => {
+  if (IS_DEMO) return DEFAULT_HOLIDAYS_2027;
+  const supabase = await createClient();
+  const { data } = await supabase.from("holidays").select("day,name").order("day");
+  return (data ?? []) as Holiday[];
+});
+
+export async function getHolidaySet() {
+  return new Set((await getHolidays()).map((h) => h.day));
 }

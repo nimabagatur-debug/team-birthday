@@ -44,6 +44,12 @@ The album covers **January 1 – December 31, 2027** (Ulaanbaatar time).
 - These limits are enforced in the app and again in the database (`album_open()` in `schema.sql`). Albums must have a 2027 celebration date, and wishes must be for 2027.
 - **Preview a 2027 date in demo mode:** run with no Supabase keys and set `NEXT_PUBLIC_DEMO_TODAY=2027-03-15` (any date) in `.env.local`. This setting is ignored once Supabase is connected.
 
+### Greetings only on the birthday
+- Greetings can be sent only on the person's 2027 birthday.
+- If the birthday falls on a weekend or public holiday, greetings can also be sent on the working day before and the working day after.
+- Public holidays are edited in **Admin → Holidays**, which comes pre-filled with Mongolia's 2027 holidays.
+- Photo uploads and emoji reactions stay open all year.
+
 ## 3. Deploy to Vercel
 
 Push the project to GitHub, import it in Vercel, add the two `NEXT_PUBLIC_SUPABASE_*` environment variables, and deploy.

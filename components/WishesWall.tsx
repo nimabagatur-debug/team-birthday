@@ -14,10 +14,10 @@ import type { Viewer, Wish } from "@/lib/types";
 
 const CARD_TINTS = ["bg-white", "bg-peach", "bg-butter", "bg-mint", "bg-white", "bg-[#E9E3FA]"];
 
-export function WishesWall({ wishes: initial, employeeId, employeeName, year, albumId, viewer, canWrite = true, closedNote }: {
-  wishes: Wish[]; employeeId: string; employeeName: string; year: number; albumId?: string | null; viewer: Viewer; canWrite?: boolean; closedNote?: string;
+export function WishesWall({ wishes: initial, employeeId, employeeName, year, albumId, viewer, canWrite = true, closedNote, reactionsOpen = true }: {
+  wishes: Wish[]; employeeId: string; employeeName: string; year: number; albumId?: string | null; viewer: Viewer; canWrite?: boolean; closedNote?: string; reactionsOpen?: boolean;
 }) {
-  const interactive = !closedNote;
+  const interactive = reactionsOpen;
   const [wishes, setWishes] = useState(initial);
   const [message, setMessage] = useState("");
   const [handwritten, setHandwritten] = useState(false);
@@ -115,7 +115,7 @@ export function WishesWall({ wishes: initial, employeeId, employeeName, year, al
                   <div className="text-sm font-bold truncate">{w.author_name}</div>
                   <div className="text-xs text-ink-muted">{relativeTime(w.created_at)}</div>
                 </div>
-                {((interactive && w.author_id === viewer.id) || viewer.role === "admin") && !w.id.startsWith("local-") && (
+                {((canWrite && w.author_id === viewer.id) || viewer.role === "admin") && !w.id.startsWith("local-") && (
                   <button onClick={() => remove(w)} className="grid place-items-center size-9 rounded-full hover:bg-black/5" aria-label="Delete wish"><Trash2 className="size-4 text-ink-muted" /></button>
                 )}
               </div>
