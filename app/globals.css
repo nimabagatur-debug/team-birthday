@@ -1,0 +1,29 @@
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource/caveat/500.css";
+@import "@fontsource/caveat/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+  body { @apply bg-cream text-ink font-sans; }
+  ::selection { background: #FFE3D8; }
+  :focus-visible { outline: 3px solid #E8604C; outline-offset: 2px; border-radius: 12px; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 h-12 text-[15px] font-bold transition active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-coral { @apply btn bg-coral text-ink hover:bg-[#EF7663] shadow-[0_8px_20px_rgba(232,96,76,.25)]; }
+  .btn-ink { @apply btn bg-ink text-white hover:bg-black; }
+  .btn-soft { @apply btn bg-sand text-ink hover:bg-[#EAE3D8]; }
+  .btn-sm { @apply h-10 px-4 text-sm; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold; }
+  .card { @apply rounded-4xl bg-white shadow-pin; }
+  .input { @apply w-full rounded-2xl border border-line bg-white px-4 h-12 text-[15px] text-ink placeholder:text-ink-muted outline-none transition focus:border-coral focus:ring-4 focus:ring-coral/15; }
+  .label { @apply mb-1.5 block text-sm font-bold text-ink; }
+  .h-section { @apply text-2xl sm:text-[32px] font-extrabold tracking-tight; }
+  .skeleton { background: linear-gradient(90deg, #F3EEE6 0px, #FBF7F1 160px, #F3EEE6 320px); background-size: 800px 100%; @apply animate-shimmer; }
+}
