@@ -2,6 +2,8 @@ import { Avatar } from "@/components/Avatar";
 import { ActionForm } from "@/components/ActionForm";
 import { updateAccount } from "@/app/actions";
 import { getViewer } from "@/lib/data";
+import { ChangePassword } from "./ChangePassword";
+import { displayLogin } from "@/lib/config";
 
 export const metadata = { title: "Account" };
 
@@ -19,8 +21,9 @@ export default async function AccountPage() {
           </div>
         </div>
         <div><label className="label" htmlFor="full_name">Display name</label><input id="full_name" name="full_name" className="input" defaultValue={viewer.full_name} /></div>
-        <div className="text-sm text-ink-muted">Signed in as {viewer.email} · {viewer.role === "admin" ? "Admin" : "Member"}</div>
+        <div className="text-sm text-ink-muted">Signed in as {displayLogin(viewer.email)} · {viewer.role === "admin" ? "Admin" : "Member"}</div>
       </ActionForm>
+      <ChangePassword />
     </div>
   );
 }

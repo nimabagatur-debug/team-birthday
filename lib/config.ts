@@ -13,3 +13,10 @@ export const WISH_EMOJIS = ["❤️", "🎉", "🥳", "🎂", "👏", "😍"] as
 export const ALBUM_YEAR = 2027;
 /** Demo mode only: pretend today is this date (YYYY-MM-DD) to preview the site during 2027. */
 export const DEMO_TODAY = process.env.NEXT_PUBLIC_DEMO_TODAY ?? "";
+/** Logins are usernames; behind the scenes each one is stored as <username>@LOGIN_DOMAIN. No e-mail is ever sent there. */
+export const LOGIN_DOMAIN = "team-birthday.local";
+export const toLoginEmail = (username: string) => {
+  const u = username.trim().toLowerCase();
+  return u.includes("@") ? u : `${u}@${LOGIN_DOMAIN}`;
+};
+export const displayLogin = (email: string) => email.endsWith(`@${LOGIN_DOMAIN}`) ? email.slice(0, -LOGIN_DOMAIN.length - 1) : email;

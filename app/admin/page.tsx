@@ -8,6 +8,7 @@ import * as A from "./actions";
 import { getAlbums, getAllWishesForAdmin, getDepartments, getEmployees, getRecentPhotos, getUsersAndInvites, getViewer } from "@/lib/data";
 import { formatDate, formatMonthDay, relativeTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { displayLogin } from "@/lib/config";
 import type { Album, Department, Employee } from "@/lib/types";
 
 export const metadata = { title: "Admin" };
@@ -241,7 +242,7 @@ async function UsersTab({ employees, viewerId }: { employees: Employee[]; viewer
           {users.map((u) => (
             <li key={u.id} className="py-3 flex items-center gap-3 flex-wrap">
               <Avatar name={u.full_name || u.email} size={40} />
-              <div className="flex-1 min-w-[160px]"><div className="font-bold truncate">{u.full_name || u.email}{u.id === viewerId && " (you)"}</div><div className="text-sm text-ink-muted truncate">{u.email}</div></div>
+              <div className="flex-1 min-w-[160px]"><div className="font-bold truncate">{u.full_name || u.email}{u.id === viewerId && " (you)"}</div><div className="text-sm text-ink-muted truncate">{displayLogin(u.email)}</div></div>
               <ActionForm action={A.saveUser} className="flex items-center gap-2 flex-wrap" submitLabel="Save" submitClass="btn-soft btn-sm">
                 <input type="hidden" name="id" value={u.id} />
                 <select name="role" defaultValue={u.role} className="input h-10 w-28" aria-label="Role"><option value="member">Member</option><option value="admin">Admin</option></select>
@@ -259,7 +260,7 @@ async function UsersTab({ employees, viewerId }: { employees: Employee[]; viewer
           <ActionForm action={A.createInvite} className="flex flex-col gap-4" submitLabel="Add invites" resetOnSuccess>
             <div><label className="label">E-mails</label><textarea name="emails" rows={3} className="input h-auto py-3" placeholder="one@company.mn, two@company.mn" required /></div>
             <div><label className="label">Role</label><select name="role" className="input"><option value="member">Member</option><option value="admin">Admin</option></select></div>
-            <p className="text-sm text-ink-muted">Invited people can then create an account on the sign-in page. Nobody else can.</p>
+            <p className="text-sm text-ink-muted">Sign-up is turned off. To add a new person, use the &ldquo;add one more user&rdquo; part of <code>create-users.sql</code> in the Supabase SQL Editor.</p>
           </ActionForm>
         </Panel>
         <Panel title={`Pending invites (${invites.length})`}>

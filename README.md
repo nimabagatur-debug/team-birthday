@@ -29,10 +29,12 @@ Open http://localhost:3000. If no Supabase keys are set, the site runs in **demo
    Optional: `NEXT_PUBLIC_TIME_ZONE` (defaults to `Asia/Ulaanbaatar`). This sets when "today" changes over to the next day.
 5. In **Authentication → URL Configuration**, set **Site URL** to your site address. Add `https://YOUR-SITE/auth/callback` (and `http://localhost:3000/auth/callback`) under **Redirect URLs**.
 
-### First admin and inviting the team
-- **The very first account created becomes the admin.** Open `/login`, choose **Create account**, and sign up yourself.
-- After that, only invited e-mails can join. Go to **Admin → Users & permissions → Invite teammates**, paste their e-mails, and they can create accounts.
-- If an employee's work e-mail matches an invite, their account is linked to their employee profile automatically. That gives them a "My birthday page" link.
+### Logins (usernames, created in advance)
+- There is no sign-up. Everyone signs in with a **username** and **password**, for example `davaasuren`.
+- Create all 28 accounts at once by running `create-users.sql` in the SQL Editor. This file is kept outside the project and contains passwords, so never upload it to GitHub.
+- `nyambaatar` is the admin. You can change roles in **Admin → Users & permissions**.
+- People can change their password in **Account settings**. To reset a forgotten password, use the snippet at the bottom of `create-users.sql`.
+- Extra lock: in Supabase, go to **Authentication → Sign In / Providers** and turn off **Allow new users to sign up**.
 
 ### 2027 only
 The album covers **January 1 – December 31, 2027** (Ulaanbaatar time).

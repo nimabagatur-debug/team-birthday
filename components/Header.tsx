@@ -7,6 +7,7 @@ import { Cake, LogOut, Menu, Settings, Shield, User, X } from "lucide-react";
 import { Avatar } from "./Avatar";
 import { signOut } from "@/app/actions";
 import { cn } from "@/lib/utils";
+import { displayLogin } from "@/lib/config";
 import type { Viewer } from "@/lib/types";
 
 const NAV = [
@@ -60,7 +61,7 @@ export function Header({ viewer }: { viewer: Viewer }) {
               <div className="absolute right-0 mt-2 w-64 card p-2 animate-rise" role="menu">
                 <div className="px-3 py-2.5">
                   <div className="font-bold truncate">{viewer.full_name}</div>
-                  <div className="text-xs text-ink-muted truncate">{viewer.email}</div>
+                  <div className="text-xs text-ink-muted truncate">{displayLogin(viewer.email)}</div>
                   {viewer.role === "admin" && <span className="chip bg-butter mt-2">Admin</span>}
                 </div>
                 <div className="h-px bg-line my-1" />

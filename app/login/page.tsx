@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             Team Birthday Album
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.05]">Welcome back to the celebration</h1>
-          <p className="text-ink-soft text-lg mt-3 mb-8">This space is private to our team. Sign in with your work e-mail.</p>
+          <p className="text-ink-soft text-lg mt-3 mb-8">This space is private to our team. Sign in with the username and password you were given.</p>
           {IS_DEMO ? (
             <div className="card p-6 flex flex-col gap-3">
               <p className="text-ink-soft">Supabase isn&apos;t connected yet, so the site is running on sample data.</p>
